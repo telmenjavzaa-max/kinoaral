@@ -378,7 +378,7 @@ dialog::backdrop { background: #000c; }
     const marker = "/storage/v1/object/public/posters/";
     const jobs = [];
     for (const m of rows) for (const [col, maxW] of [["poster_url", 600], ["backdrop_url", 1280]])
-      if (typeof m[col] === "string" && m[col].includes(marker) && !m[col].includes("/opt/")) jobs.push([m, col, maxW]);
+      if (typeof m[col] === "string" && /^https?:\/\//.test(m[col]) && !m[col].includes(marker + "opt/")) jobs.push([m, col, maxW]);
     let done = 0, saved = 0, fail = 0;
     for (const [m, col, maxW] of jobs) {
       btn.textContent = `Шахаж байна ${done}/${jobs.length}…`;
@@ -387,7 +387,7 @@ dialog::backdrop { background: #000c; }
         if (!res.ok) throw new Error(res.status);
         const src = await res.blob();
         const out = await shrinkImg(src, maxW);
-        if (out !== src && src.size - out.size > 20000) {
+        if (out !== src && (src.size - out.size > 20000 || !m[col].includes(marker))) {
           const path = `opt/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${out.type === "image/webp" ? "webp" : "jpg"}`;
           const { error: ue } = await sb.storage.from("posters").upload(path, out, { cacheControl: "31536000", contentType: out.type });
           if (ue) throw ue;
