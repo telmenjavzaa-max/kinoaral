@@ -332,3 +332,10 @@ insert into public.plans (code, title, amount, old_amount, hours, kind, sort, ba
   ('sub365', 'Жилийн багц', 69000, 99000, 8760, 'sub', 3, 'Хамгийн ашигтай', 'Бүх кино, шинээр нэмэгдэх кинонуудыг 365 хоног үзнэ', true, 'std'),
   ('rent48', 'Нэг кино түрээс', 4500, null, 48, 'rent', 99, null, null, true, 'std')
 on conflict (code) do nothing;
+
+-- API эрх (шинэ төсөлд "Grant API access to new tables" унтраалттай байсан тул заавал)
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated, service_role;
